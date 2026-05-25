@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MitraPont — Le Bridge à l'Économie</title>
+<meta name="description" content="MitraPont — Revolutionary ride-sharing. Save up to 60% vs Uber & Rapido in Jaipur." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--gold:#C9A84C;--gold2:#F0D080;--obs:#080A0E;--obs2:#0F1218;--text:#E8E0D0;--muted:#8A8070;--faint:#5A5040;}
+html{scroll-behavior:smooth;}
+body{background:var(--obs);color:var(--text);font-family:'Outfit',sans-serif;overflow-x:hidden;}
+.pf{font-family:'Playfair Display',serif;}
+.gt{background:linear-gradient(135deg,#C9A84C 0%,#F0D080 50%,#C9A84C 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+/* WELCOME */
+#welcome{position:fixed;inset:0;z-index:9999;background:var(--obs);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .9s ease,transform .9s ease;}
+#welcome.hide{opacity:0;transform:scale(1.05);pointer-events:none;}
+.wl{display:flex;align-items:center;gap:14px;margin-bottom:20px;animation:wIn .9s cubic-bezier(.34,1.56,.64,1) .3s both;}
+.wd{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#C9A84C,#7A6030);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#080A0E;position:relative;z-index:1;}
+.wr{position:absolute;width:56px;height:56px;}
+.wring{position:absolute;inset:-8px;border-radius:50%;border:1px solid rgba(201,168,76,.35);animation:wRing 2.2s ease-out infinite;}
+.wring:nth-child(2){animation-delay:.7s;}
+.wring:nth-child(3){animation-delay:1.4s;}
+@keyframes wRing{0%{transform:scale(.8);opacity:.9}100%{transform:scale(2.4);opacity:0}}
+.wname{font-family:'Playfair Display',serif;font-size:44px;letter-spacing:2px;}
+.wtag{font-size:12px;letter-spacing:4px;color:var(--gold);animation:fU .7s ease .8s both;opacity:0;}
+.wgreet{font-size:15px;color:var(--muted);margin-top:14px;animation:fU .7s ease 1.1s both;opacity:0;}
+.wbar{width:220px;height:2px;background:rgba(201,168,76,.15);border-radius:2px;margin-top:32px;overflow:hidden;animation:fU .5s ease .9s both;opacity:0;}
+.wbf{height:100%;background:linear-gradient(90deg,#C9A84C,#F0D080);animation:bFill 2s ease 1.2s both;}
+@keyframes bFill{from{width:0}to{width:100%}}
+@keyframes wIn{from{opacity:0;transform:translateY(28px) scale(.88)}to{opacity:1;transform:none}}
+@keyframes fU{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* NOISE */
+.noise{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.022;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 5%;transition:all .4s;}
+nav.sc{background:rgba(8,10,14,.92);backdrop-filter:blur(24px);border-bottom:1px solid rgba(201,168,76,.1);}
+.nlogo{display:flex;align-items:center;gap:10px;text-decoration:none;}
+.ndot{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#C9A84C,#7A6030);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#080A0E;}
+.nname{font-family:'Playfair Display',serif;font-size:20px;letter-spacing:1px;}
+.nlinks{display:flex;gap:26px;align-items:center;}
+.nlinks a{font-size:13px;color:var(--muted);text-decoration:none;letter-spacing:.4px;transition:color .2s;}
+.nlinks a:hover{color:var(--gold);}
+.ncta{background:linear-gradient(135deg,#C9A84C,#A07828);color:#080A0E;border:none;border-radius:8px;padding:9px 20px;font-size:13px;font-weight:600;font-family:'Outfit',sans-serif;cursor:pointer;transition:opacity .2s,transform .15s;}
+.ncta:hover{opacity:.85;transform:translateY(-1px);}
+.hbg{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:4px;}
+.hbg span{display:block;width:22px;height:2px;background:var(--text);border-radius:2px;}
+.mmenu{display:none;position:fixed;top:70px;left:0;right:0;background:rgba(8,10,14,.97);backdrop-filter:blur(20px);border-bottom:1px solid rgba(201,168,76,.1);padding:20px 5%;z-index:199;flex-direction:column;gap:14px;}
+.mmenu a{font-size:15px;color:var(--muted);text-decoration:none;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);}
+.mmenu.open{display:flex;}
+
+/* STARS */
+.sbg{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.star{position:absolute;background:white;border-radius:50%;}
+@keyframes twinkle{0%,100%{opacity:.07}50%{opacity:.5}}
+
+/* HERO */
+#hero{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;padding:130px 5% 80px;text-align:center;overflow:hidden;}
+.hg{position:absolute;border-radius:50%;pointer-events:none;}
+.hg1{top:18%;left:8%;width:420px;height:420px;background:radial-gradient(circle,rgba(201,168,76,.07) 0%,transparent 70%);}
+.hg2{bottom:12%;right:6%;width:320px;height:320px;background:radial-gradient(circle,rgba(201,168,76,.05) 0%,transparent 70%);}
+.hline{position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(201,168,76,.2),transparent);top:44%;pointer-events:none;animation:hl 4s ease-in-out infinite;}
+@keyframes hl{0%,100%{opacity:.4}50%{opacity:1}}
+.badge{display:inline-flex;align-items:center;gap:8px;background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.22);border-radius:40px;padding:6px 18px;margin-bottom:32px;animation:fU .8s ease .2s both;opacity:0;}
+.bdot{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:twinkle 1.8s ease-in-out infinite;}
+.badge span{font-size:11px;color:var(--gold);letter-spacing:1.5px;font-weight:500;}
+.htitle{font-size:clamp(40px,7vw,80px);line-height:1.07;margin-bottom:14px;letter-spacing:-1px;animation:fU .9s ease .35s both;opacity:0;}
+.hsub{font-size:14px;color:var(--muted);letter-spacing:3px;margin-bottom:22px;font-weight:300;animation:fU .7s ease .5s both;opacity:0;}
+.hdesc{font-size:17px;color:#B0A090;line-height:1.76;max-width:560px;margin:0 auto 48px;animation:fU .8s ease .6s both;opacity:0;}
+.hdesc em{color:var(--gold);font-style:italic;}
+.hbtns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:64px;animation:fU .8s ease .75s both;opacity:0;}
+.bp{background:linear-gradient(135deg,#C9A84C 0%,#A07828 100%);color:#080A0E;border:none;border-radius:12px;padding:16px 36px;font-size:15px;font-weight:600;font-family:'Outfit',sans-serif;cursor:pointer;display:flex;align-items:center;gap:8px;transition:box-shadow .3s,transform .2s;}
+.bp:hover{box-shadow:0 0 40px rgba(201,168,76,.4);transform:translateY(-2px);}
+.bs{background:transparent;color:var(--text);border:1px solid rgba(201,168,76,.25);border-radius:12px;padding:16px 36px;font-size:15px;font-family:'Outfit',sans-serif;cursor:pointer;transition:border-color .2s,transform .2s;}
+.bs:hover{border-color:rgba(201,168,76,.55);transform:translateY(-2px);}
+.hstats{display:flex;gap:48px;justify-content:center;flex-wrap:wrap;animation:fU .8s ease .9s both;opacity:0;}
+.sv{font-family:'Playfair Display',serif;font-size:30px;font-weight:700;}
+.sl{font-size:12px;color:var(--faint);letter-spacing:.5px;margin-top:3px;}
+
+/* FLOATING CARDS */
+.fc{position:absolute;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(201,168,76,.12);backdrop-filter:blur(8px);padding:12px 16px;pointer-events:none;white-space:nowrap;font-size:12px;color:var(--muted);}
+.fc1{top:22%;left:3%;animation:flA 6s ease-in-out infinite;}
+.fc2{bottom:26%;right:3%;animation:flB 7s ease-in-out infinite;}
+.fc3{top:60%;left:2%;animation:flA 8s ease-in-out 1.5s infinite;}
+@keyframes flA{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes flB{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+/* TICKER */
+.ticker-wrap{overflow:hidden;padding:14px 0;background:rgba(201,168,76,.05);border-top:1px solid rgba(201,168,76,.1);border-bottom:1px solid rgba(201,168,76,.1);}
+.ticker-track{display:flex;width:max-content;animation:tickerMove 24s linear infinite;}
+.titem{font-size:12px;color:var(--gold);letter-spacing:2px;padding:0 40px;white-space:nowrap;opacity:.75;}
+.titem::before{content:'◆';margin-right:12px;font-size:8px;}
+@keyframes tickerMove{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* SECTION COMMON */
+section{padding:100px 5%;position:relative;}
+.si{max-width:1100px;margin:0 auto;}
+.ey{font-size:11px;letter-spacing:3px;color:var(--gold);margin-bottom:12px;font-weight:500;}
+.st{font-size:clamp(30px,4vw,52px);margin-bottom:16px;}
+.sep{width:60px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:0 auto;}
+.ssub{color:var(--muted);font-size:15px;max-width:460px;margin:0 auto;}
+
+/* REVEALS */
+.rev{opacity:0;transform:translateY(40px);transition:opacity .75s cubic-bezier(.25,.1,.25,1),transform .75s cubic-bezier(.25,.1,.25,1);}
+.rev.vis{opacity:1;transform:translateY(0);}
+.rev-l{opacity:0;transform:translateX(-50px);transition:opacity .75s ease,transform .75s ease;}
+.rev-l.vis{opacity:1;transform:translateX(0);}
+.rev-r{opacity:0;transform:translateX(50px);transition:opacity .75s ease,transform .75s ease;}
+.rev-r.vis{opacity:1;transform:translateX(0);}
+.rev-s{opacity:0;transform:scale(.9);transition:opacity .65s ease,transform .65s ease;}
+.rev-s.vis{opacity:1;transform:scale(1);}
+
+/* PRICING */
+#pricing{background:rgba(255,255,255,.008);}
+.ttk{background:rgba(255,255,255,.04);border:1px solid rgba(201,168,76,.15);border-radius:40px;padding:4px;display:inline-flex;gap:4px;}
+.tgl{border:none;border-radius:36px;padding:9px 24px;color:var(--muted);font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;cursor:pointer;background:transparent;transition:all .35s;letter-spacing:.3px;}
+.tgl.active{background:linear-gradient(135deg,#C9A84C,#A07828);color:#080A0E;}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;}
+.rc{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:20px;padding:28px 24px;cursor:pointer;position:relative;overflow:hidden;transition:transform .38s cubic-bezier(.34,1.2,.64,1),box-shadow .38s,border-color .3s;backdrop-filter:blur(10px);}
+.rc::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(201,168,76,.05),transparent);opacity:0;transition:opacity .3s;}
+.rc:hover{transform:translateY(-9px);box-shadow:0 26px 65px rgba(0,0,0,.5);}
+.rc:hover::before{opacity:1;}
+.rc.sel{border-color:rgba(201,168,76,.5);background:rgba(201,168,76,.07);box-shadow:0 0 60px rgba(201,168,76,.15);}
+.rc.feat{border-color:rgba(201,168,76,.2);}
+.ptag{position:absolute;top:-1px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#C9A84C,#A07828);color:#080A0E;font-size:9px;font-weight:700;padding:4px 16px;border-radius:0 0 8px 8px;letter-spacing:1px;white-space:nowrap;}
+.ri{font-size:30px;margin-bottom:8px;}
+.rn{font-size:16px;font-weight:500;}
+.rm2{font-size:12px;color:var(--faint);margin-top:3px;}
+.rp{font-family:'Playfair Display',serif;font-size:48px;font-weight:700;line-height:1;margin:16px 0 4px;}
+.rpl{font-size:11px;color:var(--faint);}
+.crow{display:flex;gap:14px;margin-top:10px;flex-wrap:wrap;}
+.ci{display:flex;align-items:center;gap:5px;}
+.clog{width:18px;height:18px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:white;flex-shrink:0;}
+.cp{font-size:13px;color:#E04040;text-decoration:line-through;}
+.sp2{margin-top:14px;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.2);border-radius:8px;padding:7px 12px;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gold);font-weight:500;}
+
+/* HOW IT WORKS */
+#how{background:var(--obs2);}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0;margin-top:56px;position:relative;}
+.steps::before{content:'';position:absolute;top:28px;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(201,168,76,.2),rgba(201,168,76,.2),rgba(201,168,76,.2),transparent);}
+.step{text-align:center;padding:0 20px;}
+.snum{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,rgba(201,168,76,.2),rgba(201,168,76,.05));border:1px solid rgba(201,168,76,.3);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--gold);margin:0 auto 20px;position:relative;z-index:1;transition:transform .3s,box-shadow .3s;}
+.step:hover .snum{transform:scale(1.12);box-shadow:0 0 30px rgba(201,168,76,.3);}
+.sicon{font-size:22px;margin-bottom:10px;}
+.stitle{font-size:15px;font-weight:500;margin-bottom:8px;}
+.sdesc{font-size:13px;color:var(--faint);line-height:1.6;}
+
+/* FEATURES */
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-top:50px;}
+.fcard{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:26px;transition:transform .38s cubic-bezier(.34,1.2,.64,1),border-color .3s,box-shadow .3s;}
+.fcard:hover{transform:translateY(-7px);border-color:rgba(201,168,76,.3);box-shadow:0 18px 52px rgba(0,0,0,.4);}
+.ficon{width:44px;height:44px;border-radius:12px;background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.15);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:16px;}
+.ftitle{font-size:15px;font-weight:500;margin-bottom:8px;}
+.fdesc{font-size:13px;color:var(--faint);line-height:1.7;}
+
+/* COUNTERS */
+#counters{background:linear-gradient(135deg,rgba(201,168,76,.07) 0%,rgba(160,120,40,.03) 100%);border-top:1px solid rgba(201,168,76,.12);border-bottom:1px solid rgba(201,168,76,.12);padding:60px 5%;}
+.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:30px;max-width:900px;margin:0 auto;text-align:center;}
+.cv{font-family:'Playfair Display',serif;font-size:46px;font-weight:700;}
+.ck{font-size:13px;color:var(--muted);margin-top:6px;letter-spacing:.5px;}
+
+/* COMPARE */
+#compare{background:var(--obs2);}
+.ct{width:100%;border-collapse:collapse;margin-top:40px;}
+.ct th{font-size:12px;letter-spacing:1px;color:var(--muted);padding:12px 16px;border-bottom:1px solid rgba(201,168,76,.1);text-align:left;}
+.ct th.us{color:var(--gold);}
+.ct td{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.04);font-size:14px;transition:background .2s;}
+.ct tr:hover td{background:rgba(201,168,76,.03);}
+.chk{color:#1B9E6E;}.crs{color:#E04040;}
+.hc{background:rgba(201,168,76,.04);}
+
+/* BOOKING */
+#book{background:var(--obs);}
+.bw{max-width:520px;margin:0 auto;}
+.bcard{background:rgba(255,255,255,.025);border:1px solid rgba(201,168,76,.15);border-radius:20px;padding:32px 28px;backdrop-filter:blur(20px);}
+.ir{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.idot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.li{flex:1;background:rgba(255,255,255,.04)!important;border:1px solid rgba(201,168,76,.2)!important;color:var(--text)!important;border-radius:10px!important;padding:12px 14px!important;font-family:'Outfit',sans-serif!important;font-size:14px!important;outline:none!important;transition:border-color .2s!important;}
+.li:focus{border-color:rgba(201,168,76,.5)!important;}
+.li::placeholder{color:var(--faint)!important;}
+.swline{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-left:4px;}
+.swdiv{width:1px;height:18px;background:rgba(201,168,76,.2);}
+.swbtn{width:34px;height:34px;border-radius:50%;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.25);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .4s cubic-bezier(.34,1.56,.64,1),background .2s;}
+.swbtn:hover{background:rgba(201,168,76,.22);}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0;}
+.to{border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.02);border-radius:10px;padding:10px 12px;cursor:pointer;font-size:13px;color:var(--muted);transition:all .25s;font-family:'Outfit',sans-serif;}
+.to:hover,.to.act{border-color:rgba(201,168,76,.4);background:rgba(201,168,76,.06);color:var(--gold);}
+.pcb{background:rgba(201,168,76,.06);border:1px solid rgba(201,168,76,.15);border-radius:10px;padding:10px 14px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;}
+.pcbl{font-size:12px;color:var(--muted);}
+.pcbp{display:flex;gap:10px;align-items:center;}
+.pcbc{color:#E04040;text-decoration:line-through;font-size:14px;}
+.pcbo{color:var(--gold);font-weight:600;font-size:16px;font-family:'Playfair Display',serif;}
+.pcbb{background:rgba(201,168,76,.15);color:var(--gold);font-size:10px;padding:3px 8px;border-radius:20px;font-weight:500;}
+.bbtn{width:100%;height:52px;background:linear-gradient(135deg,#C9A84C 0%,#A07828 100%);border:none;border-radius:14px;color:#080A0E;font-size:15px;font-weight:600;font-family:'Outfit',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;letter-spacing:.3px;transition:box-shadow .3s,transform .2s;}
+.bbtn:hover{box-shadow:0 10px 40px rgba(201,168,76,.35);transform:translateY(-2px);}
+.rw{position:relative;width:100px;height:100px;margin:0 auto 28px;}
+.rring{position:absolute;border-radius:50%;border:1px solid rgba(201,168,76,.5);top:0;left:0;right:0;bottom:0;animation:rp 2s ease-out infinite;}
+@keyframes rp{0%{transform:scale(.3);opacity:1}100%{transform:scale(2.5);opacity:0}}
+.rcen{position:absolute;inset:0;background:radial-gradient(circle,rgba(201,168,76,.3) 0%,rgba(201,168,76,.05) 70%);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;animation:sp2 3s linear infinite;}
+@keyframes sp2{to{transform:rotate(360deg)}}
+.da{display:flex;gap:6px;justify-content:center;margin-top:20px;}
+.d{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:dp 1.2s ease-in-out infinite;}
+@keyframes dp{0%,100%{opacity:.3}50%{opacity:1}}
+.mc{background:rgba(255,255,255,.025);border:1px solid rgba(201,168,76,.3);border-radius:20px;padding:28px;backdrop-filter:blur(20px);box-shadow:0 0 60px rgba(201,168,76,.1);}
+.ldot{width:8px;height:8px;border-radius:50%;background:#1B9E6E;animation:pulse2 1.5s ease-in-out infinite;}
+@keyframes pulse2{0%,100%{box-shadow:0 0 0 0 rgba(27,158,110,.4)}50%{box-shadow:0 0 0 6px rgba(27,158,110,0)}}
+.lrow{display:flex;align-items:center;gap:8px;margin-bottom:22px;font-size:13px;color:#1B9E6E;font-weight:500;}
+.dav{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,rgba(201,168,76,.3),rgba(201,168,76,.1));border:2px solid rgba(201,168,76,.4);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--gold);font-family:'Playfair Display',serif;flex-shrink:0;}
+.dr{display:flex;align-items:center;gap:16px;margin-bottom:18px;}
+.dn{font-size:17px;font-weight:500;}
+.dst{color:#EF9F27;font-size:12px;}
+.dpl{font-size:12px;color:var(--faint);}
+.dpl span{color:var(--gold);}
+.rb{background:rgba(255,255,255,.03);border-radius:12px;padding:14px 16px;margin-bottom:14px;}
+.rbl{font-size:11px;color:var(--faint);letter-spacing:.5px;margin-bottom:10px;}
+.rbi{display:flex;gap:12px;}
+.rdc{display:flex;flex-direction:column;align-items:center;padding-top:4px;}
+.rd3{width:8px;height:8px;border-radius:50%;}
+.rln{width:1.5px;flex:1;background:rgba(201,168,76,.15);margin:3px 0;}
+.mrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:18px;}
+.mv{font-family:'Playfair Display',serif;font-size:18px;color:var(--gold);}
+.mk{font-size:10px;color:var(--faint);margin-top:2px;}
+.rbtn{width:100%;height:44px;background:transparent;border:1px solid rgba(201,168,76,.25);border-radius:12px;color:var(--muted);font-size:13px;font-family:'Outfit',sans-serif;cursor:pointer;transition:all .2s;}
+.rbtn:hover{border-color:rgba(201,168,76,.5);color:var(--text);}
+
+/* TESTIMONIALS */
+#testi{background:var(--obs2);}
+.tg2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:50px;}
+.tcrd{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:24px;transition:transform .38s cubic-bezier(.34,1.2,.64,1),border-color .3s;}
+.tcrd:hover{transform:translateY(-7px);border-color:rgba(201,168,76,.25);}
+.ts{font-size:13px;color:#EF9F27;margin-bottom:12px;}
+.tt{font-size:14px;color:#B0A090;line-height:1.7;margin-bottom:16px;font-style:italic;}
+.ta{display:flex;align-items:center;gap:10px;}
+.tav{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#080A0E;}
+.tn{font-size:14px;font-weight:500;}
+.tl{font-size:12px;color:var(--faint);}
+
+/* CTA */
+#cta{background:linear-gradient(135deg,rgba(201,168,76,.08) 0%,rgba(160,120,40,.04) 100%);border-top:1px solid rgba(201,168,76,.12);border-bottom:1px solid rgba(201,168,76,.12);}
+.cform{display:flex;gap:10px;max-width:400px;margin:0 auto;flex-wrap:wrap;justify-content:center;}
+.cin{flex:1;min-width:200px;background:rgba(255,255,255,.05)!important;border:1px solid rgba(201,168,76,.2)!important;color:var(--text)!important;border-radius:10px!important;padding:13px 16px!important;font-family:'Outfit',sans-serif!important;font-size:14px!important;outline:none!important;}
+.cin::placeholder{color:var(--faint)!important;}
+.cbtn{background:linear-gradient(135deg,#C9A84C,#A07828);color:#080A0E;border:none;border-radius:10px;padding:13px 24px;font-size:14px;font-weight:600;font-family:'Outfit',sans-serif;cursor:pointer;transition:opacity .2s,transform .2s;}
+.cbtn:hover{opacity:.85;transform:translateY(-1px);}
+
+/* FOOTER */
+footer{padding:50px 5% 30px;border-top:1px solid rgba(201,168,76,.1);}
+.fi2{max-width:1100px;margin:0 auto;}
+.ftop{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:48px;}
+.fbn{font-family:'Playfair Display',serif;font-size:22px;margin-bottom:6px;}
+.ftg{font-size:11px;color:var(--faint);letter-spacing:2px;margin-bottom:16px;}
+.fd{font-size:13px;color:var(--faint);line-height:1.7;}
+.fct{font-size:11px;letter-spacing:1px;color:var(--muted);font-weight:500;margin-bottom:16px;}
+.fc2 a{display:block;font-size:13px;color:var(--faint);text-decoration:none;margin-bottom:10px;transition:color .2s;}
+.fc2 a:hover{color:var(--gold);}
+.fbot{display:flex;justify-content:space-between;align-items:center;padding-top:24px;border-top:1px solid rgba(255,255,255,.05);flex-wrap:wrap;gap:12px;}
+.fcp{font-size:12px;color:var(--faint);}
+.fl{display:flex;gap:20px;}
+.fl a{font-size:12px;color:var(--faint);text-decoration:none;}
+.fl a:hover{color:var(--gold);}
+
+@media(max-width:768px){
+  .nlinks{display:none;}.hbg{display:flex;}
+  .fc1,.fc2,.fc3{display:none;}
+  .steps::before{display:none;}
+  .ftop{grid-template-columns:1fr 1fr;}
+  .ftop>div:first-child{grid-column:1/-1;}
+  section{padding:70px 4%;}
+}
+@media(max-width:480px){
+  .ftop{grid-template-columns:1fr;}
+  .bcard{padding:20px 16px;}
+  .mrow{grid-template-columns:1fr 1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- WELCOME SCREEN -->
+<div id="welcome">
+  <div style="text-align:center;">
+    <div class="wl" style="justify-content:center;position:relative;">
+      <div style="position:relative;display:flex;align-items:center;justify-content:center;">
+        <div class="wr"><div class="wring"></div><div class="wring"></div><div class="wring"></div></div>
+        <div class="wd">M</div>
+      </div>
+      <span class="wname"><span class="gt">Mitra</span><span style="color:var(--text)">Pont</span></span>
+    </div>
+    <p class="wtag">LE BRIDGE À L'ÉCONOMIE</p>
+    <p class="wgreet">Welcome. Your smarter ride awaits.</p>
+    <div class="wbar"><div class="wbf"></div></div>
+  </div>
+</div>
+
+<div class="noise"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nlogo">
+    <div class="ndot">M</div>
+    <span class="nname"><span class="gt">Mitra</span><span>Pont</span></span>
+  </a>
+  <div class="nlinks">
+    <a href="#pricing">Pricing</a>
+    <a href="#features">Features</a>
+    <a href="#how">How It Works</a>
+    <a href="#compare">Compare</a>
+    <a href="#book">Book Ride</a>
+    <button class="ncta" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Early Access</button>
+  </div>
+  <button class="hbg" onclick="toggleMenu()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="mmenu" id="mobileMenu">
+  <a href="#pricing" onclick="toggleMenu()">Pricing</a>
+  <a href="#features" onclick="toggleMenu()">Features</a>
+  <a href="#how" onclick="toggleMenu()">How It Works</a>
+  <a href="#compare" onclick="toggleMenu()">Compare</a>
+  <a href="#book" onclick="toggleMenu()">Book Ride</a>
+  <a href="#cta" onclick="toggleMenu()" style="color:var(--gold);font-weight:500;">Get Early Access →</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="sbg" id="starsBg"></div>
+  <div class="hg hg1"></div>
+  <div class="hg hg2"></div>
+  <div class="hline"></div>
+  <div class="fc fc1">🚗 &nbsp;Rajesh is 3 min away &nbsp;·&nbsp; <span style="color:var(--gold)">₹59</span></div>
+  <div class="fc fc2">💰 &nbsp;You saved ₹91 this week</div>
+  <div class="fc fc3">⭐ &nbsp;4.9 &nbsp;·&nbsp; RJ 14 AB 4521</div>
+  <div style="position:relative;z-index:2;max-width:800px;">
+    <div class="badge"><div class="bdot"></div><span>NOW LAUNCHING IN JAIPUR</span></div>
+    <h1 class="htitle pf"><span>The Ride That</span><br/><span class="gt" style="font-style:italic">Bridges </span><span>Savings</span></h1>
+    <p class="hsub">LE BRIDGE À L'ÉCONOMIE</p>
+    <p class="hdesc">MitraPont matches you with a driver already on your route — pay <em>up to 60% less</em> than Uber or Rapido. No compromise on quality. Only on cost.</p>
+    <div class="hbtns">
+      <button class="bp" onclick="document.getElementById('book').scrollIntoView({behavior:'smooth'})">Book Your First Ride <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+      <button class="bs" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">How It Works</button>
+    </div>
+    <div class="hstats">
+      <div><div class="sv pf gt">60%</div><div class="sl">Cheaper than Uber</div></div>
+      <div><div class="sv pf gt">4.9★</div><div class="sl">Avg Driver Rating</div></div>
+      <div><div class="sv pf gt">3 min</div><div class="sl">Avg Pickup Time</div></div>
+      <div><div class="sv pf gt">50K+</div><div class="sl">Happy Riders</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap"><div class="ticker-track" id="ticker"></div></div>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="si">
+    <div style="text-align:center;margin-bottom:56px;" class="rev">
+      <p class="ey">FARE INTELLIGENCE</p>
+      <h2 class="st pf"><span class="gt">Always</span> the Smarter Price</h2>
+      <div class="sep" style="margin-bottom:20px;"></div>
+      <p class="ssub">Every fare is calculated against live competitor pricing. You always win.</p>
+    </div>
+    <div style="display:flex;justify-content:center;margin-bottom:48px;" class="rev">
+      <div class="ttk">
+        <button class="tgl active" id="btnPool" onclick="setMode('pool')">Pool &amp; Share</button>
+        <button class="tgl" id="btnSolo" onclick="setMode('solo')">Solo &nbsp;+₹40</button>
+      </div>
+    </div>
+    <div class="cgrid" id="cardsGrid"></div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="si">
+    <div style="text-align:center;margin-bottom:10px;" class="rev">
+      <p class="ey">THE MITRA WAY</p>
+      <h2 class="st pf">Ride Smart in <span class="gt" style="font-style:italic">3 Steps</span></h2>
+      <div class="sep"></div>
+    </div>
+    <div class="steps">
+      <div class="step rev"><div class="snum">1</div><div class="sicon">📍</div><div class="stitle">Enter Your Route</div><div class="sdesc">Type pickup and drop-off. Our engine scans 200+ zones instantly for the best match.</div></div>
+      <div class="step rev" style="transition-delay:.12s"><div class="snum">2</div><div class="sicon">🧭</div><div class="stitle">Mitra is Matched</div><div class="sdesc">We find a driver already heading your way — no extra detours, no delays.</div></div>
+      <div class="step rev" style="transition-delay:.24s"><div class="snum">3</div><div class="sicon">💰</div><div class="stitle">Save Every Ride</div><div class="sdesc">Pay up to 60% less. Savings stack up to thousands of rupees every month.</div></div>
+      <div class="step rev" style="transition-delay:.36s"><div class="snum">4</div><div class="sicon">🏅</div><div class="stitle">Earn MitraCoins</div><div class="sdesc">Every ride earns coins. Redeem for free rides, upgrades and exclusive perks.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="si">
+    <div style="text-align:center;margin-bottom:10px;" class="rev">
+      <p class="ey">ENGINEERED DIFFERENTLY</p>
+      <h2 class="st pf">Why Riders <span class="gt" style="font-style:italic">Choose</span> MitraPont</h2>
+      <div class="sep"></div>
+    </div>
+    <div class="fg">
+      <div class="fcard rev"><div class="ficon">📉</div><div class="ftitle">Dynamic Savings Engine</div><div class="fdesc">Real-time competitor price tracking. Algorithm checks Uber and Rapido every 60 seconds so you always win.</div></div>
+      <div class="fcard rev" style="transition-delay:.08s"><div class="ficon">🛡️</div><div class="ftitle">Verified Mitras</div><div class="fdesc">Every driver is 3-step background-checked, GPS-tracked and continuously rated. Safety is non-negotiable.</div></div>
+      <div class="fcard rev" style="transition-delay:.16s"><div class="ficon">🧭</div><div class="ftitle">Intelligent Route Matching</div><div class="fdesc">Finds riders on your exact route — not just your direction. No detours, no wasted time.</div></div>
+      <div class="fcard rev" style="transition-delay:.24s"><div class="ficon">⚡</div><div class="ftitle">3-Minute Guarantee</div><div class="fdesc">If your Mitra doesn't arrive in 3 minutes, your next ride is free. No forms. No questions asked.</div></div>
+      <div class="fcard rev" style="transition-delay:.32s"><div class="ficon">🌐</div><div class="ftitle">City-Wide Coverage</div><div class="fdesc">200+ zones across Jaipur covered. Delhi and Mumbai launching Q2 2025.</div></div>
+      <div class="fcard rev" style="transition-delay:.40s"><div class="ficon">🏅</div><div class="ftitle">MitraCoins Rewards</div><div class="fdesc">Every rupee saved earns MitraCoins. Redeem for free rides, upgrades and partner perks.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- COUNTERS -->
+<section id="counters" style="padding:60px 5%;">
+  <div class="cg">
+    <div class="rev rev-s"><div class="cv pf gt" data-target="50" data-suffix="K+">0</div><div class="ck">HAPPY RIDERS</div></div>
+    <div class="rev rev-s" style="transition-delay:.1s"><div class="cv pf gt" data-target="200" data-suffix="+">0</div><div class="ck">ZONES COVERED</div></div>
+    <div class="rev rev-s" style="transition-delay:.2s"><div class="cv pf gt" data-target="60" data-suffix="%">0</div><div class="ck">CHEAPER THAN UBER</div></div>
+    <div class="rev rev-s" style="transition-delay:.3s"><div class="cv pf gt" data-target="4.9" data-suffix="★" data-dec="1">0</div><div class="ck">AVG DRIVER RATING</div></div>
+  </div>
+</section>
+
+<!-- COMPARE -->
+<section id="compare">
+  <div class="si">
+    <div style="text-align:center;margin-bottom:10px;" class="rev">
+      <p class="ey">HONEST COMPARISON</p>
+      <h2 class="st pf">MitraPont vs <span class="gt" style="font-style:italic">The Rest</span></h2>
+      <div class="sep"></div>
+    </div>
+    <div style="overflow-x:auto;" class="rev">
+      <table class="ct">
+        <thead><tr><th>Feature</th><th class="us">MitraPont</th><th>Uber</th><th>Rapido</th><th>Ola</th></tr></thead>
+        <tbody>
+          <tr><td>Pool fare from</td><td class="hc" style="color:var(--gold);font-weight:600;">₹39</td><td>₹75</td><td>₹69</td><td>₹65</td></tr>
+          <tr><td>Solo fare from</td><td class="hc" style="color:var(--gold);font-weight:600;">₹79</td><td>₹120</td><td>₹100</td><td>₹95</td></tr>
+          <tr><td>Surge pricing</td><td class="hc"><span class="chk">✓</span> Never</td><td><span class="crs">✗</span> Often</td><td><span class="crs">✗</span> Often</td><td><span class="crs">✗</span> Often</td></tr>
+          <tr><td>3-min guarantee</td><td class="hc"><span class="chk">✓</span> Free ride</td><td><span class="crs">✗</span></td><td><span class="crs">✗</span></td><td><span class="crs">✗</span></td></tr>
+          <tr><td>Loyalty rewards</td><td class="hc"><span class="chk">✓</span> MitraCoins</td><td><span class="chk">✓</span> Limited</td><td><span class="crs">✗</span></td><td><span class="chk">✓</span> Limited</td></tr>
+          <tr><td>Co-rider visibility</td><td class="hc"><span class="chk">✓</span> Full</td><td><span class="chk">✓</span> Basic</td><td><span class="crs">✗</span></td><td><span class="crs">✗</span></td></tr>
+          <tr><td>Driver verification</td><td class="hc"><span class="chk">✓</span> 3-step</td><td><span class="chk">✓</span> Basic</td><td><span class="chk">✓</span> Basic</td><td><span class="chk">✓</span> Basic</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- BOOKING -->
+<section id="book">
+  <div class="si">
+    <div style="text-align:center;margin-bottom:48px;" class="rev">
+      <p class="ey">BOOK YOUR MITRA</p>
+      <h2 class="st pf">Find Your <span class="gt" style="font-style:italic">Mitra</span></h2>
+      <div class="sep"></div>
+    </div>
+    <div class="bw rev">
+      <!-- FORM -->
+      <div id="formState">
+        <div class="bcard">
+          <div class="ir"><div class="idot" style="background:#1B9E6E"></div><input class="li" id="fromInput" type="text" value="Malviya Nagar, Jaipur" placeholder="Pickup location" /></div>
+          <div class="swline"><div class="swdiv"></div>
+            <button class="swbtn" id="swapBtn" onclick="swapLocations()" title="Swap">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+            </button>
+          </div>
+          <div class="ir" style="margin-bottom:0"><div class="idot" style="background:#D85A30"></div><input class="li" id="toInput" type="text" value="Vaishali Nagar, Jaipur" placeholder="Destination" /></div>
+          <div class="tg">
+            <div class="to act" onclick="selType(this,'₹59','₹110')">Share Ride — ₹59</div>
+            <div class="to" onclick="selType(this,'₹89','₹149')">Mini Pool — ₹89</div>
+            <div class="to" onclick="selType(this,'₹39','₹75')">Moto Pool — ₹39</div>
+            <div class="to" onclick="selType(this,'₹99','₹149')">Solo Ride — ₹99</div>
+          </div>
+          <div class="pcb">
+            <span class="pcbl">vs Rapido / Uber</span>
+            <div class="pcbp"><span class="pcbc" id="pcbComp">₹110</span><span class="pcbo" id="pcbOurs">₹59</span><span class="pcbb" id="pcbSave">SAVE ₹51</span></div>
+          </div>
+          <button class="bbtn" onclick="startSearch()">Find My Mitra <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+        </div>
+      </div>
+      <!-- SEARCHING -->
+      <div class="bcard" id="searchState" style="display:none;">
+        <div style="text-align:center;padding:30px 0;">
+          <div class="rw">
+            <div class="rring" style="animation-delay:0s"></div><div class="rring" style="animation-delay:.5s"></div>
+            <div class="rring" style="animation-delay:1s"></div><div class="rring" style="animation-delay:1.5s"></div>
+            <div class="rcen">🧭</div>
+          </div>
+          <p class="pf" style="font-size:22px;margin-bottom:8px;">Finding your Mitra...</p>
+          <p style="font-size:13px;color:var(--faint);">Scanning 48 drivers in your area</p>
+          <div class="da"><div class="d" style="animation-delay:0s"></div><div class="d" style="animation-delay:.3s"></div><div class="d" style="animation-delay:.6s"></div></div>
+        </div>
+      </div>
+      <!-- MATCHED -->
+      <div id="matchedState" style="display:none;">
+        <div class="mc">
+          <div class="lrow"><div class="ldot"></div>Mitra Found · Arriving in 4 min</div>
+          <div class="dr">
+            <div class="dav">RK</div>
+            <div>
+              <div class="dn">Rajesh Kumar</div>
+              <div class="dst">★★★★★ <span style="font-size:11px;color:var(--muted);">4.9 · 1,247 trips</span></div>
+              <div class="dpl">Suzuki Alto · <span>RJ 14 AB 4521</span></div>
+            </div>
+          </div>
+          <div class="rb">
+            <div class="rbl">YOUR ROUTE</div>
+            <div class="rbi">
+              <div class="rdc"><div class="rd3" style="background:#1B9E6E"></div><div class="rln"></div><div class="rd3" style="background:#D85A30"></div></div>
+              <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;">
+                <div style="font-size:13px;" id="matchFrom">Malviya Nagar, Jaipur</div>
+                <div style="font-size:13px;margin-top:14px;" id="matchTo">Vaishali Nagar, Jaipur</div>
+              </div>
+              <div style="font-size:11px;color:var(--faint);padding-top:4px;">~22 min</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+            <div style="width:28px;height:28px;border-radius:50%;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.2);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--gold);">AK</div>
+            <div style="font-size:12px;color:var(--muted);">Arjun K. <span style="color:var(--faint)">is also riding · boards at Tonk Rd</span></div>
+          </div>
+          <div class="mrow">
+            <div style="background:rgba(255,255,255,.03);border-radius:10px;padding:12px 0;text-align:center;"><div class="mv" id="matchPrice">₹59</div><div class="mk">Your fare</div></div>
+            <div style="background:rgba(255,255,255,.03);border-radius:10px;padding:12px 0;text-align:center;"><div class="mv">4 min</div><div class="mk">ETA</div></div>
+            <div style="background:rgba(255,255,255,.03);border-radius:10px;padding:12px 0;text-align:center;"><div class="mv">22 min</div><div class="mk">Trip time</div></div>
+          </div>
+          <button class="rbtn" onclick="resetBooking()">← Book Another Ride</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testi">
+  <div class="si">
+    <div style="text-align:center;margin-bottom:10px;" class="rev">
+      <p class="ey">VOICES OF JAIPUR</p>
+      <h2 class="st pf">Riders <span class="gt" style="font-style:italic">Love</span> MitraPont</h2>
+      <div class="sep"></div>
+    </div>
+    <div class="tg2">
+      <div class="tcrd rev"><div class="ts">★★★★★</div><p class="tt">"I was paying ₹140 every day from Malviya Nagar. With MitraPont I pay ₹59. That's ₹2,400 saved every single month!"</p><div class="ta"><div class="tav" style="background:linear-gradient(135deg,#C9A84C,#A07828);">PS</div><div><div class="tn">Priya Sharma</div><div class="tl">Software Engineer, Jaipur</div></div></div></div>
+      <div class="tcrd rev" style="transition-delay:.1s"><div class="ts">★★★★★</div><p class="tt">"Driver arrived in 3 minutes, car was spotless. I checked Uber while sitting inside — ₹89 difference on the exact same route!"</p><div class="ta"><div class="tav" style="background:linear-gradient(135deg,#1B9E6E,#085041);">RG</div><div><div class="tn">Rohit Gupta</div><div class="tl">MBA Student, IIHMR</div></div></div></div>
+      <div class="tcrd rev" style="transition-delay:.2s"><div class="ts">★★★★★</div><p class="tt">"MitraCoins rewards feel like getting paid to commute. As a daily rider this is a completely different product — not just another cab app."</p><div class="ta"><div class="tav" style="background:linear-gradient(135deg,#378ADD,#042C53);">AK</div><div><div class="tn">Anjali Kaur</div><div class="tl">Architect, C-Scheme</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="si">
+    <div style="text-align:center;max-width:600px;margin:0 auto;" class="rev">
+      <p class="ey" style="margin-bottom:16px;">JOIN THE WAITLIST</p>
+      <h2 class="st pf">Be First in <span class="gt" style="font-style:italic">Jaipur</span></h2>
+      <p style="color:var(--muted);font-size:15px;margin:0 auto 36px;line-height:1.7;max-width:500px;">Early riders get 10 free rides, lifetime MitraGold status, and locked-in pricing forever. Limited to first 5,000 signups.</p>
+      <div class="cform"><input class="cin" type="tel" placeholder="Your mobile number" id="ctaPhone" /><button class="cbtn" onclick="joinWaitlist()">Get Early Access →</button></div>
+      <p style="font-size:12px;color:var(--faint);margin-top:14px;">No spam. No calls. Just your invite when we launch.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="fi2">
+    <div class="ftop">
+      <div><div class="fbn pf"><span class="gt">Mitra</span><span>Pont</span></div><div class="ftg">LE BRIDGE À L'ÉCONOMIE</div><p class="fd">Bridging the gap between luxury and affordability. The smarter ride for every journey in Jaipur.</p></div>
+      <div class="fc2"><div class="fct">PRODUCT</div><a href="#pricing">Pricing</a><a href="#features">Features</a><a href="#compare">Compare</a><a href="#book">Book Now</a></div>
+      <div class="fc2"><div class="fct">COMPANY</div><a href="#">About Us</a><a href="#">Careers</a><a href="#">Press</a><a href="#">Blog</a></div>
+      <div class="fc2"><div class="fct">SUPPORT</div><a href="#">Help Center</a><a href="#">Safety</a><a href="#">Driver Portal</a><a href="#">Contact</a></div>
+    </div>
+    <div class="fbot"><div class="fcp">© 2025 MitraPont Technologies Pvt. Ltd. All rights reserved.</div><div class="fl"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Cookies</a></div></div>
+  </div>
+</footer>
+
+<script>
+// WELCOME - dismiss after 3.2s
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    const w=document.getElementById('welcome');
+    w.classList.add('hide');
+    setTimeout(()=>{w.style.display='none';},1000);
+  },3200);
+});
+
+// STARS
+(function(){
+  const bg=document.getElementById('starsBg');
+  for(let i=0;i<80;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    const sz=Math.random()*1.8+.3;
+    s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${sz}px;height:${sz}px;animation:twinkle ${Math.random()*5+2}s ease-in-out ${Math.random()*5}s infinite;`;
+    bg.appendChild(s);
+  }
+})();
+
+// TICKER
+(function(){
+  const items=['Save up to 60% vs Uber','3-minute pickup guarantee','Now live in Jaipur','Verified drivers, premium rides','MitraCoins rewards every trip','No surge pricing. Ever.','50,000+ happy riders','Share Ride from ₹39','Join the waitlist today'];
+  const track=document.getElementById('ticker');
+  const full=[...items,...items];
+  track.innerHTML=full.map(t=>`<span class="titem">${t}</span>`).join('');
+})();
+
+// NAV
+window.addEventListener('scroll',()=>{
+  document.getElementById('navbar').classList.toggle('sc',window.scrollY>40);
+});
+function toggleMenu(){
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+
+// SCROLL REVEAL
+const ro=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis');});
+},{threshold:.1,rootMargin:'0px 0px -50px 0px'});
+document.querySelectorAll('.rev,.rev-l,.rev-r,.rev-s').forEach(el=>ro.observe(el));
+
+// COUNTER ANIMATION
+const co=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting&&!e.target.dataset.done){
+      e.target.dataset.done='1';
+      const target=parseFloat(e.target.dataset.target);
+      const suffix=e.target.dataset.suffix||'';
+      const dec=parseInt(e.target.dataset.dec||0);
+      const dur=1800;const start=performance.now();
+      (function tick(now){
+        const p=Math.min((now-start)/dur,1);
+        const ease=1-Math.pow(1-p,3);
+        const val=target*ease;
+        e.target.textContent=(dec?val.toFixed(dec):Math.floor(val))+suffix;
+        if(p<1)requestAnimationFrame(tick);
+      })(start);
+    }
+  });
+},{threshold:.5});
+document.querySelectorAll('[data-target]').forEach(el=>co.observe(el));
+
+// PRICING
+const rides=[
+  {name:'Mini Pool',icon:'🚗',pool:89,solo:129,uber:149,rapido:130,eta:'4 min',seats:3,feat:false},
+  {name:'Share Ride',icon:'🚐',pool:59,solo:99,uber:149,rapido:110,eta:'6 min',seats:4,feat:true},
+  {name:'Moto Pool',icon:'🛵',pool:39,solo:79,uber:75,rapido:75,eta:'3 min',seats:1,feat:false},
+];
+let poolMode=true,selCard=1;
+
+function renderCards(){
+  const g=document.getElementById('cardsGrid');
+  g.innerHTML=rides.map((r,i)=>{
+    const price=poolMode?r.pool:r.solo;
+    const comp=Math.min(r.uber,r.rapido);
+    const save=comp-price;
+    return `<div class="rc${r.feat?' feat':''}${selCard===i?' sel':''} rev" onclick="selC(${i})" style="transition-delay:${i*.12}s">
+      ${r.feat?'<div class="ptag">MOST POPULAR</div>':''}
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;">
+        <div><div class="ri">${r.icon}</div><div class="rn">${r.name}</div><div class="rm2">${r.eta} · ${r.seats} seat${r.seats>1?'s':''}</div></div>
+        ${selCard===i?'<div style="width:22px;height:22px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#080A0E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>':''}
+      </div>
+      <div class="rp gt">₹${price}</div>
+      <div class="rpl">${poolMode?'shared fare':'solo fare'}</div>
+      <div style="border-top:1px solid rgba(255,255,255,.06);padding-top:14px;margin-top:14px;">
+        <div style="font-size:11px;color:var(--faint);margin-bottom:8px;">Competitor pricing</div>
+        <div class="crow">
+          <div class="ci"><div class="clog" style="background:#276EF1;">U</div><span class="cp">₹${r.uber}</span></div>
+          <div class="ci"><div class="clog" style="background:#FF6B00;">R</div><span class="cp">₹${r.rapido}</span></div>
+        </div>
+      </div>
+      ${save>0?`<div class="sp2"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>You save ₹${save} per ride</div>`:''}
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.rc.rev').forEach(el=>ro.observe(el));
+}
+
+function setMode(m){
+  poolMode=m==='pool';
+  document.getElementById('btnPool').classList.toggle('active',poolMode);
+  document.getElementById('btnSolo').classList.toggle('active',!poolMode);
+  renderCards();
+}
+function selC(i){selCard=i;renderCards();}
+renderCards();
+
+// BOOKING
+let swFlipped=false;
+function swapLocations(){
+  const f=document.getElementById('fromInput'),t=document.getElementById('toInput');
+  [f.value,t.value]=[t.value,f.value];
+  swFlipped=!swFlipped;
+  const b=document.getElementById('swapBtn');
+  b.style.transition='transform .4s cubic-bezier(.34,1.56,.64,1)';
+  b.style.transform=swFlipped?'rotate(180deg)':'rotate(0deg)';
+}
+function selType(el,price,comp){
+  document.querySelectorAll('.to').forEach(e=>e.classList.remove('act'));
+  el.classList.add('act');
+  const cn=parseInt(comp.replace('₹','')),on=parseInt(price.replace('₹',''));
+  const sv=cn-on;
+  document.getElementById('pcbComp').textContent=comp;
+  document.getElementById('pcbOurs').textContent=price;
+  document.getElementById('pcbSave').textContent=sv>0?`SAVE ₹${sv}`:'BEST PRICE';
+  document.getElementById('matchPrice').textContent=price;
+}
+function startSearch(){
+  document.getElementById('formState').style.display='none';
+  const ss=document.getElementById('searchState');
+  ss.style.display='block';
+  document.getElementById('matchFrom').textContent=document.getElementById('fromInput').value;
+  document.getElementById('matchTo').textContent=document.getElementById('toInput').value;
+  setTimeout(()=>{
+    ss.style.display='none';
+    const ms=document.getElementById('matchedState');
+    ms.style.display='block';
+    ms.style.animation='fU .6s cubic-bezier(.34,1.2,.64,1) both';
+  },3200);
+}
+function resetBooking(){
+  document.getElementById('matchedState').style.display='none';
+  document.getElementById('formState').style.display='block';
+}
+
+// WAITLIST
+function joinWaitlist(){
+  const ph=document.getElementById('ctaPhone').value.trim();
+  if(!ph){alert('Please enter your mobile number');return;}
+  alert('🎉 You\'re on the list!\n\nWe\'ll send your 10 free rides invite to '+ph+' when MitraPont launches.\n\nWelcome to the future of riding.');
+  document.getElementById('ctaPhone').value='';
+}
+</script>
+</body>
+</html>
